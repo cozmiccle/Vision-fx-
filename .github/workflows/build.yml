@@ -1,0 +1,67 @@
+name: build
+
+on:
+  push:
+    branches: [main, master, 'claude/**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+env:
+  AVALONIA_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-0t64
+      - run: dotnet test Vision.slnx -c Release
+      - run: dotnet run --project tools/Vision.Render -c Release -- smoke
+      - run: build/linux/package.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: Vision-linux-x64, path: artifacts/linux/Vision-linux-x64.tar.gz }
+
+  macos:
+    runs-on: macos-14   # Apple Silicon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      # Loads the community OpenCV runtime + ONNX Runtime (CoreML) on a real Mac.
+      - run: dotnet run --project tools/Vision.Render -c Release -- smoke
+      - run: dotnet test Vision.slnx -c Release
+      - run: build/macos/make-app.sh   # ad-hoc signed unless SIGN_IDENTITY is set
+      - uses: actions/upload-artifact@v4
+        with: { name: Vision-macos-arm64, path: artifacts/macos/Vision-macos-arm64.zip }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - run: dotnet test Vision.slnx -c Release
+      - run: dotnet publish src/Vision.App -c Release -r win-x64 -o artifacts/windows/Vision
+      - uses: actions/upload-artifact@v4
+        with: { name: Vision-win-x64, path: artifacts/windows/Vision }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, macos, windows]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist }
+      - run: cd dist/Vision-win-x64 && zip -qr ../Vision-win-x64.zip .
+      - uses: softprops/action-gh-release@v2
+        with:
+          prerelease: true
+          files: |
+            dist/Vision-linux-x64/Vision-linux-x64.tar.gz
+            dist/Vision-macos-arm64/Vision-macos-arm64.zip
+            dist/Vision-win-x64.zip
