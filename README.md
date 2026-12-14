@@ -68,7 +68,7 @@ Restart Vision (or toggle the output in Settings). Then pick **Vision Camera** i
 
 ## Install (preview builds)
 
-No published releases yet. Build from source (below), or enable **Actions** on this fork. `.github/workflows/build.yml` then builds and tests on Linux, macOS (arm64) and Windows, uploads the three packages as artifacts, and makes a pre-release when you push a `v*` tag.
+No published releases yet. Build from source (below), or enable **Actions** on this fork. `.github/workflows/build.yml` then builds and tests on Linux and Windows, uploads the packages as artifacts, and makes a pre-release when you push a `v*` tag. The macOS job is off by default to save minutes: run it from **Actions → build → Run workflow** with *macos* ticked, or build the Mac app locally with `build/macos/make-app.sh`.
 
 **Linux (x64):** `tar xzf Vision-linux-x64.tar.gz && Vision/install.sh`. This installs to `~/.local/share/vision`, adds a menu entry and a `vision` command. Needs GTK 3 (preinstalled on GNOME/KDE desktops).
 
