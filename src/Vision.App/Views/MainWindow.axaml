@@ -1,0 +1,376 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:Vision.App.ViewModels"
+        xmlns:loc="using:Vision.App.Localization"
+        xmlns:conv="using:Vision.App.Converters"
+        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="660"
+        x:Class="Vision.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Vision" Width="1100" Height="660" MinWidth="860" MinHeight="460"
+        Icon="avares://Vision/Assets/appicon.png"
+        ExtendClientAreaToDecorationsHint="{Binding !IsLinux}"
+        ExtendClientAreaTitleBarHeightHint="46">
+    <Window.KeyBindings>
+        <KeyBinding Gesture="T" Command="{Binding TeleportCommand}" />
+    </Window.KeyBindings>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- ═══ Top bar ═══ -->
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource HairlineBrush}"
+                BorderThickness="0,0,0,1" Height="46" x:Name="TitleBar">
+            <DockPanel x:Name="TitleBarContent" Margin="14,0,0,0" LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+                    <Image Source="avares://Vision/Assets/appicon.png" Width="20" Height="20" />
+                    <TextBlock Text="Vision" Foreground="White" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <Border x:Name="CaptionSpacer" DockPanel.Dock="Right" Width="0" />
+
+                <!-- Output status pill -->
+                <Border DockPanel.Dock="Right" CornerRadius="10" Padding="10,6" VerticalAlignment="Center" MaxWidth="300"
+                        Margin="0,0,12,0" ToolTip.Tip="{Binding Outputs.SummaryTooltip}"
+                        Classes="pill" Classes.inuse="{Binding Outputs.SummaryInUse}" Classes.missing="{Binding Outputs.SummaryUnavailable}">
+                    <Border.Styles>
+                        <Style Selector="Border.pill"><Setter Property="Background" Value="#262626" /></Style>
+                        <Style Selector="Border.pill.inuse"><Setter Property="Background" Value="#13301F" /></Style>
+                        <Style Selector="Border.pill.missing"><Setter Property="Background" Value="#3A1A1A" /></Style>
+                        <Style Selector="Border.inuse TextBlock"><Setter Property="Foreground" Value="#7EE0A5" /></Style>
+                        <Style Selector="Border.inuse PathIcon"><Setter Property="Foreground" Value="#7EE0A5" /></Style>
+                        <Style Selector="Border.missing PathIcon"><Setter Property="Foreground" Value="#F59A9A" /></Style>
+                        <Style Selector="Border.pill TextBlock"><Setter Property="Foreground" Value="#CCCCCC" /></Style>
+                        <Style Selector="Border.pill PathIcon"><Setter Property="Foreground" Value="#CCCCCC" /></Style>
+                        <Style Selector="Border.missing TextBlock"><Setter Property="Foreground" Value="#F59A9A" /></Style>
+                    </Border.Styles>
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                        <PathIcon Data="{StaticResource IconVideo}" Width="14" Height="14" />
+                        <TextBlock Text="{Binding Outputs.Summary}" FontSize="12"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Camera picker -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0" Spacing="6">
+                    <PathIcon Data="{StaticResource IconCamera}" Foreground="{StaticResource MutedTextBrush}" Width="16" Height="16" />
+                    <ComboBox Width="240" ItemsSource="{Binding Sources.Items}" SelectedItem="{Binding Sources.SelectedItem}"
+                              ToolTip.Tip="{loc:T Ui.Source}" PlaceholderText="{loc:T Ui.NoCamera}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Classes="icon" ToolTip.Tip="{loc:T Ui.RefreshCameras}" Command="{Binding Sources.RefreshCommand}">
+                        <PathIcon Data="{StaticResource IconRefresh}" Width="16" Height="16" />
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+
+            <!-- ═══ Left rail ═══ -->
+            <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource HairlineBrush}"
+                    BorderThickness="0,0,1,0" Padding="8,10">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <Button Classes="rail" Classes.active="{Binding IsHelpPanel}" ToolTip.Tip="{loc:T Ui.Help}"
+                                Command="{Binding TogglePanelCommand}" CommandParameter="Help">
+                            <PathIcon Data="{StaticResource IconHelp}" />
+                        </Button>
+                        <Button Classes="rail" Classes.active="{Binding IsSettingsPanel}" ToolTip.Tip="{loc:T Ui.Settings}"
+                                Command="{Binding TogglePanelCommand}" CommandParameter="Settings" Margin="0">
+                            <PathIcon Data="{StaticResource IconSettings}" />
+                        </Button>
+                    </StackPanel>
+                    <StackPanel>
+                        <Button Classes="rail" Classes.active="{Binding IsBackgroundsPanel}" ToolTip.Tip="{loc:T Ui.Background}"
+                                Command="{Binding TogglePanelCommand}" CommandParameter="Backgrounds">
+                            <PathIcon Data="{StaticResource IconBackground}" />
+                        </Button>
+                        <Button Classes="rail" Classes.active="{Binding IsTeleportPanel}" ToolTip.Tip="{loc:T Ui.Teleport}"
+                                Command="{Binding TogglePanelCommand}" CommandParameter="Teleport">
+                            <PathIcon Data="{StaticResource IconTeleport}" />
+                        </Button>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- ═══ Preview ═══ -->
+            <Grid Grid.Column="1" Background="Black">
+                <Image x:Name="PreviewImage" Source="{Binding Preview}" Stretch="Uniform" />
+
+                <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16"
+                        Background="#E61C1C1C" BorderBrush="#333333" BorderThickness="1" CornerRadius="14" Padding="6">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Button Classes="icon" ToolTip.Tip="{loc:T Ui.RotateLeft}" Command="{Binding RotateLeftCommand}">
+                            <PathIcon Data="{StaticResource IconRotateLeft}" />
+                        </Button>
+                        <Button Classes="icon" ToolTip.Tip="{loc:T Ui.RotateRight}" Command="{Binding RotateRightCommand}">
+                            <PathIcon Data="{StaticResource IconRotateRight}" />
+                        </Button>
+                        <Button Classes="icon" ToolTip.Tip="{loc:T Ui.Mirror}" Command="{Binding MirrorCommand}">
+                            <PathIcon Data="{StaticResource IconMirror}" />
+                        </Button>
+                        <Button Classes="icon" ToolTip.Tip="{loc:T Ui.ResetImage}" Command="{Binding ResetImageCommand}">
+                            <PathIcon Data="{StaticResource IconReset}" />
+                        </Button>
+                        <Border Width="1" Background="#3A3A3A" Margin="8,6" />
+                        <Button Classes="accent" Command="{Binding TeleportCommand}" ToolTip.Tip="{Binding TeleportHint}"
+                                ToolTip.ShowOnDisabled="True">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <PathIcon Data="{StaticResource IconTeleport}" Width="14" Height="14" />
+                                <TextBlock Text="{loc:T Ui.TeleportButton}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ═══ Side panel ═══ -->
+            <Border Grid.Column="2" Width="300" IsVisible="{Binding IsPanelOpen}"
+                    Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1,0,0,0">
+                <Grid Margin="10">
+
+                    <!-- Backgrounds -->
+                    <DockPanel IsVisible="{Binding IsBackgroundsPanel}">
+                        <TextBlock DockPanel.Dock="Top" Text="{loc:T Ui.Background}" Classes="panelTitle" />
+                        <Button DockPanel.Dock="Bottom" Content="{loc:T Ui.AddBackground}" Classes="accent"
+                                HorizontalAlignment="Stretch" Margin="4,8,4,0" Command="{Binding Backgrounds.AddCommand}" />
+                        <ListBox Classes="tiles" ItemsSource="{Binding Backgrounds.Items}"
+                                 SelectedItem="{Binding Backgrounds.SelectedItem}">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Width="116">
+                                        <Border Height="65" Background="#333333" CornerRadius="5" ClipToBounds="True">
+                                            <Panel>
+                                                <Image Source="{Binding Thumbnail, Converter={x:Static conv:BytesToBitmapConverter.Instance}}"
+                                                       Stretch="UniformToFill" />
+                                                <PathIcon Data="{StaticResource IconNone}" Foreground="#AAAAAA" Width="24" Height="24"
+                                                          IsVisible="{Binding IsNone}" />
+                                                <Border Background="#99000000" CornerRadius="3" Padding="4,1" Margin="3"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Bottom" IsVisible="{Binding IsVideo}">
+                                                    <TextBlock Text="▶" Foreground="White" FontSize="9" />
+                                                </Border>
+                                            </Panel>
+                                        </Border>
+                                        <TextBlock Text="{Binding Name}" Foreground="White" FontSize="11" Margin="2,5,2,0"
+                                                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+
+                    <!-- Teleport -->
+                    <DockPanel IsVisible="{Binding IsTeleportPanel}">
+                        <TextBlock DockPanel.Dock="Top" Text="{loc:T Ui.Teleport}" Classes="panelTitle" />
+                        <TextBlock DockPanel.Dock="Top" Classes="text muted" Text="{loc:T Ui.TeleportInfo}" />
+
+                        <StackPanel DockPanel.Dock="Bottom" IsVisible="{Binding TeleportStyles.HasColors}">
+                            <TextBlock Text="{loc:T Ui.BeamColor}" Classes="section" />
+                            <ListBox Classes="tiles" ItemsSource="{Binding TeleportStyles.Colors}"
+                                     SelectedItem="{Binding TeleportStyles.SelectedColor}">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Ellipse Width="22" Height="22" Fill="{Binding Brush}" ToolTip.Tip="{Binding Name}" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+
+                        <ListBox Classes="tiles" ItemsSource="{Binding TeleportStyles.Items}"
+                                 SelectedItem="{Binding TeleportStyles.SelectedItem}">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Width="116" ToolTip.Tip="{Binding Tooltip}">
+                                        <Border Height="65" Background="#333333" CornerRadius="5" ClipToBounds="True">
+                                            <Panel>
+                                                <Image Source="{Binding Preview}" Stretch="UniformToFill" IsVisible="{Binding HasPreview}" />
+                                                <TextBlock Text="{Binding Glyph}" FontSize="24" Foreground="White"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           IsVisible="{Binding !HasPreview}" />
+                                            </Panel>
+                                        </Border>
+                                        <TextBlock Text="{Binding Name}" Foreground="White" FontSize="11" FontWeight="SemiBold"
+                                                   Margin="2,5,2,0" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Inspiration}" Foreground="{StaticResource MutedTextBrush}"
+                                                   FontSize="10" Margin="2,0" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+
+                    <!-- Help -->
+                    <ScrollViewer IsVisible="{Binding IsHelpPanel}">
+                        <StackPanel>
+                            <TextBlock Text="{loc:T Ui.Help}" Classes="panelTitle" />
+
+                            <TextBlock Text="{loc:T Help.VirtualCam}" Classes="section" Margin="4,0,4,6" />
+                            <TextBlock Classes="text" Text="{loc:T Help.VirtualCamPick}" IsVisible="{Binding IsWindows}" />
+                            <TextBlock Classes="text" Text="{loc:T Help.VirtualCamPickLinux}" IsVisible="{Binding IsLinux}" />
+                            <TextBlock Classes="text" Text="{loc:T Help.VirtualCamPickMac}" IsVisible="{Binding IsMac}" />
+                            <StackPanel IsVisible="{Binding IsLinux}">
+                                <TextBlock Classes="text" Text="{loc:T Help.LinuxSetup}" />
+                                <Border Background="#141414" CornerRadius="6" Padding="8,6" Margin="4,0,4,6">
+                                    <SelectableTextBlock Classes="code" Text="{Binding Outputs.LinuxSetupCommand}" />
+                                </Border>
+                                <Button Classes="secondary" Margin="4,0,4,8" Command="{Binding Outputs.CopySetupCommandCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <PathIcon Data="{StaticResource IconCopy}" Width="13" Height="13" />
+                                        <TextBlock Text="{loc:T Settings.CopyCommand}" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <TextBlock Classes="text" Text="{loc:T Help.VirtualCamOrder}" />
+
+                            <TextBlock Text="{loc:T Help.Obs}" Classes="section" />
+                            <TextBlock Classes="text" Text="{Binding Outputs.ObsSteps}" />
+
+                            <TextBlock Text="{loc:T Help.LocalCamera}" Classes="section" />
+                            <TextBlock Classes="text" Text="{loc:T Help.LocalCameraOne}" />
+                            <TextBlock Classes="text" Text="{loc:T Help.LocalCameraPrivacy}" IsVisible="{Binding IsWindows}" />
+                            <TextBlock Classes="text" Text="{loc:T Help.LocalCameraPrivacyMac}" IsVisible="{Binding IsMac}" />
+                            <TextBlock Classes="text" Text="{loc:T Help.LocalCameraPrivacyLinux}" IsVisible="{Binding IsLinux}" />
+
+                            <TextBlock Text="{loc:T Help.Shortcuts}" Classes="section" />
+                            <TextBlock Classes="text" Text="{loc:T Help.ShortcutTeleport}" />
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Settings -->
+                    <DockPanel IsVisible="{Binding IsSettingsPanel}">
+                        <TextBlock DockPanel.Dock="Top" Text="{loc:T Ui.Settings}" Classes="panelTitle" />
+
+                        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,1,0,0"
+                                Padding="0,8,0,0" Margin="0,8,0,0">
+                            <StackPanel>
+                                <Button Content="{loc:T Ui.Support}" ToolTip.Tip="{loc:T Ui.SupportHint}" Classes="secondary"
+                                        Margin="4,0,4,8" Command="{Binding OpenSupportCommand}" />
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="icon" ToolTip.Tip="{loc:T Ui.GitHub}"
+                                            Command="{Binding OpenRepositoryCommand}">
+                                        <PathIcon Data="{StaticResource IconGitHub}" />
+                                    </Button>
+                                    <StackPanel VerticalAlignment="Center" Margin="4,0,0,0">
+                                        <TextBlock Text="{Binding AppVersion}" Foreground="{StaticResource MutedTextBrush}" FontSize="12" />
+                                        <TextBlock Text="{Binding PlatformName}" Foreground="#777777" FontSize="10"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <ScrollViewer>
+                            <StackPanel>
+                                <TextBlock Text="{loc:T Settings.Outputs}" Classes="section" Margin="4,0,4,6" />
+                                <CheckBox IsChecked="{Binding Outputs.VirtualCameraEnabled}">
+                                    <TextBlock Text="{loc:T Settings.OutputVirtualCam}" />
+                                </CheckBox>
+                                <CheckBox IsChecked="{Binding Outputs.StreamEnabled}">
+                                    <TextBlock Text="{loc:T Settings.OutputMjpeg}" />
+                                </CheckBox>
+                                <ItemsControl ItemsSource="{Binding Outputs.Items}" Margin="4,6,4,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#141414" CornerRadius="7" Padding="9,7" Margin="0,0,0,6">
+                                                <StackPanel Spacing="2">
+                                                    <DockPanel>
+                                                        <Border DockPanel.Dock="Right" CornerRadius="6" Padding="6,1"
+                                                                Classes="badge" Classes.inuse="{Binding IsInUse}" Classes.missing="{Binding IsUnavailable}">
+                                                            <Border.Styles>
+                                                                <Style Selector="Border.badge"><Setter Property="Background" Value="#2A2A2A" /></Style>
+                                                                <Style Selector="Border.badge.inuse"><Setter Property="Background" Value="#13301F" /></Style>
+                                                                <Style Selector="Border.badge.missing"><Setter Property="Background" Value="#3A1A1A" /></Style>
+                                                            </Border.Styles>
+                                                            <TextBlock Text="{Binding StateText}" FontSize="10.5" Foreground="#DDDDDD" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="White"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </DockPanel>
+                                                    <SelectableTextBlock Text="{Binding Detail}" FontSize="11" Foreground="{StaticResource MutedTextBrush}"
+                                                                         TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Classes="secondary" Margin="4,0,4,0" Command="{Binding Outputs.CopyStreamUrlCommand}"
+                                        IsVisible="{Binding Outputs.StreamEnabled}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <PathIcon Data="{StaticResource IconCopy}" Width="13" Height="13" />
+                                        <TextBlock Text="{loc:T Settings.CopyUrl}" />
+                                    </StackPanel>
+                                </Button>
+
+                                <TextBlock Text="{loc:T Settings.MirrorTitle}" Classes="section" />
+                                <CheckBox IsChecked="{Binding MirrorCameras}">
+                                    <TextBlock Text="{loc:T Settings.MirrorCameras}" />
+                                </CheckBox>
+
+                                <TextBlock Text="{loc:T Settings.Startup}" Classes="section" />
+                                <CheckBox IsChecked="{Binding StartAtLogin}" IsEnabled="{Binding CanStartAtLogin}">
+                                    <TextBlock Text="{loc:T Settings.StartAtLogin}" />
+                                </CheckBox>
+                                <CheckBox IsChecked="{Binding StartMinimized}">
+                                    <TextBlock Text="{loc:T Settings.StartMinimized}" />
+                                </CheckBox>
+                                <CheckBox IsChecked="{Binding RememberSession}">
+                                    <TextBlock Text="{loc:T Settings.Remember}" TextWrapping="Wrap" />
+                                </CheckBox>
+
+                                <TextBlock Text="{loc:T Settings.Output}" Classes="section" />
+                                <TextBlock Text="{loc:T Settings.Matting}" Classes="text" />
+                                <ComboBox HorizontalAlignment="Stretch" Margin="4,0,4,8" ItemsSource="{Binding MattingDevices}"
+                                          SelectedIndex="{Binding MattingDeviceIndex}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock Classes="text muted" Text="{loc:T Settings.OutputInfo}" />
+
+                                <TextBlock Text="{loc:T Settings.Language}" Classes="section" />
+                                <ComboBox HorizontalAlignment="Stretch" Margin="4,0,4,8" ItemsSource="{Binding Languages}"
+                                          SelectedIndex="{Binding LanguageIndex}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ═══ Status bar ═══ -->
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource HairlineBrush}"
+                BorderThickness="0,1,0,0" Padding="12,5">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"
+                         Classes="dot" Classes.on="{Binding IsSourceConnected}">
+                    <Ellipse.Styles>
+                        <Style Selector="Ellipse.dot"><Setter Property="Fill" Value="#E74C3C" /></Style>
+                        <Style Selector="Ellipse.dot.on"><Setter Property="Fill" Value="#2ECC71" /></Style>
+                    </Ellipse.Styles>
+                </Ellipse>
+                <TextBlock Grid.Column="1" Text="{Binding Status}" Foreground="#CCCCCC" FontSize="12"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding Stats}" Foreground="{StaticResource MutedTextBrush}" FontSize="11"
+                           Margin="12,0,0,0" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

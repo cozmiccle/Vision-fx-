@@ -1,21 +1,19 @@
 ﻿; Instalator Vision dla Windows (Inno Setup 6).
 ;
 ; Budowanie (z katalogu głównego repozytorium):
-;   dotnet publish src/Vision.Desktop -c Release -r win-x64 --self-contained true -o artifacts/pc
-;   iscc /DAppVersion=2.1.0 installer/vision.iss
+;   dotnet publish src/Vision.App -c Release -r win-x64 -o artifacts/pc
+;   iscc /DAppVersion=3.0.0 installer/vision.iss
 ;
 ; Wynik: artifacts/Vision-Setup-<wersja>.exe
 
 #ifndef AppVersion
-  #define AppVersion "2.1.0"
+  #define AppVersion "3.0.0"
 #endif
 
 #define AppName "Vision"
 #define AppPublisher "Adam Osmański"
 #define AppUrl "https://github.com/adamosmanski/Vision"
 #define AppExe "Vision.exe"
-#define FramesPort "5000"
-#define DiscoveryPort "5001"
 
 [Setup]
 ; Stały identyfikator aplikacji: po nim instalator rozpoznaje aktualizację. Nie zmieniać.
@@ -30,7 +28,7 @@ DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\{#AppExe}
-SetupIconFile=..\src\Vision.Desktop\Assets\appicon.ico
+SetupIconFile=..\src\Vision.App\Assets\appicon.ico
 LicenseFile=..\LICENSE
 OutputDir=..\artifacts
 OutputBaseFilename=Vision-Setup-{#AppVersion}
@@ -103,16 +101,10 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 Filename: "{sys}\regsvr32.exe"; Parameters: "/s ""{app}\softcam.dll"""; \
   StatusMsg: "{cm:RegisterCamera}"; Flags: runhidden waituntilterminated
 
-; Zapora: najpierw usuwamy stare reguły (przy aktualizacji), potem dodajemy nowe.
-; Tylko sieci prywatne: w publicznych sieciach (kawiarnia, hotel) porty pozostają zamknięte.
+; Vision 3 no longer receives video from a phone, so it needs no inbound ports.
+; Remove the firewall rules that Vision 2.x added (no-op on fresh installs).
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Vision (obraz)"""; Flags: runhidden waituntilterminated
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Vision (wykrywanie)"""; Flags: runhidden waituntilterminated
-Filename: "{sys}\netsh.exe"; \
-  Parameters: "advfirewall firewall add rule name=""Vision (obraz)"" dir=in action=allow protocol=TCP localport={#FramesPort} profile=private program=""{app}\{#AppExe}"""; \
-  StatusMsg: "{cm:ConfigureFirewall}"; Flags: runhidden waituntilterminated
-Filename: "{sys}\netsh.exe"; \
-  Parameters: "advfirewall firewall add rule name=""Vision (wykrywanie)"" dir=in action=allow protocol=UDP localport={#DiscoveryPort} profile=private program=""{app}\{#AppExe}"""; \
-  Flags: runhidden waituntilterminated
 
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 

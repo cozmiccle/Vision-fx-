@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Cross-platform heart of Vision: frame composition, person segmentation (RVM via ONNX Runtime),
+    backgrounds, teleport effects, settings and localization. No UI and no OS-specific APIs live here;
+    native runtimes (OpenCV, ONNX Runtime) are chosen per platform by the app project.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Vision.Core</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.Managed" Version="$(OnnxRuntimeVersion)" />
+    <PackageReference Include="OpenCvSharp4" Version="$(OpenCvSharpVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Assets\Backgrounds\*.*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Assets\Models\*.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Assets\appicon.ico" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+</Project>

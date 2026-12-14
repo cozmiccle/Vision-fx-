@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Headless renderer: produces the effect examples in docs/ and serves as a smoke test of the native runtimes. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>vision-render</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Vision.Core\Vision.Core.csproj" />
+  </ItemGroup>
+
+  <Import Project="..\..\build\NativeRuntimes.props" />
+</Project>

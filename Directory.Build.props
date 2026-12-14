@@ -5,8 +5,27 @@
     <LangVersion>latest</LangVersion>
 
     <Product>Vision</Product>
-    <Version>2.1.0</Version>
-    <Authors>Adam Osmański</Authors>
-    <Copyright>Copyright © 2026 Adam Osmański</Copyright>
+    <Version>3.0.0-preview.1</Version>
+    <Authors>Adam Osmański and contributors</Authors>
+    <Copyright>Copyright © 2026 Adam Osmański and contributors</Copyright>
+
+    <!-- Shared package versions -->
+    <OnnxRuntimeVersion>1.24.4</OnnxRuntimeVersion>
+    <OpenCvSharpVersion>4.14.0.20261127</OpenCvSharpVersion>
+    <AvaloniaVersion>11.3.23</AvaloniaVersion>
+  </PropertyGroup>
+
+  <!--
+    Target platform: from the RuntimeIdentifier when publishing (dotnet publish -r linux-x64 / osx-arm64 / win-x64),
+    otherwise the OS doing the build. Decides which native runtimes and platform code are included.
+  -->
+  <PropertyGroup>
+    <VisionRid>$(RuntimeIdentifier)</VisionRid>
+    <VisionRid Condition="'$(VisionRid)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">win-x64</VisionRid>
+    <VisionRid Condition="'$(VisionRid)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx-arm64</VisionRid>
+    <VisionRid Condition="'$(VisionRid)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux-x64</VisionRid>
+    <VisionIsWindows>$(VisionRid.StartsWith('win'))</VisionIsWindows>
+    <VisionIsMac>$(VisionRid.StartsWith('osx'))</VisionIsMac>
+    <VisionIsLinux>$(VisionRid.StartsWith('linux'))</VisionIsLinux>
   </PropertyGroup>
 </Project>

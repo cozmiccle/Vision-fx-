@@ -1,158 +1,189 @@
-# Vision
-[![Downloads](https://img.shields.io/github/downloads/adamosmanski/Vision/total)](https://github.com/adamosmanski/Vision/releases)
-[![Release](https://img.shields.io/github/v/release/adamosmanski/Vision?include_prereleases)](https://github.com/adamosmanski/Vision/releases)
-[![License](https://img.shields.io/github/license/adamosmanski/Vision)](LICENSE)
-[![buycoffee.to](https://img.shields.io/badge/buycoffee.to-%E2%98%95-FFDD00)](https://buycoffee.to/laos144)
+# Vision FX
 
+**English** | [Polski](README.pl.md) (describes upstream 2.x)
 
-**English** | [Polski](README.pl.md)
+Webcam effects for **Linux, macOS and Windows**: replace your background with an image or a looping video, and vanish/reappear with one of 13 teleport effects. The result goes to a **virtual camera** (Teams, Zoom, Discord, Meet, browsers) or to **OBS** through a local stream.
 
-Turn your Android phone - or any webcam - into a smarter camera for your Windows PC, with custom backgrounds and 13 teleport effects.
+> This is a cross-platform fork of [adamosmanski/Vision](https://github.com/adamosmanski/Vision) (Windows + Android).
+> 3.0 is a **preview**: the processing core is shared and the UI is rebuilt in Avalonia. The Android phone sender is gone.
+> Use a built-in or USB webcam instead.
 
-Vision streams video from your phone's camera over Wi-Fi to your computer, where it appears as a regular webcam ("DirectShow Softcam") in Teams, Zoom, Discord, OBS, or any browser.
+![Vision on Linux, mid-teleport](docs/screenshots/main-teleport.png)
 
-## Features
+## What it does
 
-- **Phone as a webcam** - use the front or rear camera, choose the resolution (480p, 720p, 1080p) and image quality.
-- **Computer cameras too** - built-in laptop cameras and USB webcams work as a video source as well.
-- **Automatic connection** - your phone discovers your computer on the local network, no IP address needed.
-- **Virtual camera** - video is available to any application that supports DirectShow cameras. The app shows whether Teams, Zoom or another app is currently using it.
-- **Custom backgrounds** - use an image or a looping video instead of your real background. Person segmentation runs on the GPU (DirectML) or on the CPU.
-- **Teleportation** - disappear and reappear with one of 13 effects inspired by anime, comics and films (press **T**).
-- **11 languages** - Polish, English, French, German, Spanish, Portuguese, Italian, Czech, Turkish, Japanese and Simplified Chinese, switchable without restarting.
-
-### Teleport effects
-
-| Effect | Inspired by |
+| | |
 |---|---|
-| Instant Transmission | Dragon Ball Z |
-| Karasu Bunshin | Naruto |
-| Ranger Teleport (6 beam colors) | Power Rangers |
-| Kawarimi no Jutsu | Naruto |
-| Kamui | Naruto |
-| BAMF! | X-Men |
-| Hiraishin no Jutsu | Naruto |
-| Sling Ring | Doctor Strange |
-| Shunshin no Jutsu | Naruto |
-| Apparition | Harry Potter |
-| Mjölnir | Thor |
-| Speed Force | The Flash |
-| Jack Out | The Matrix |
+| ![Background replacement](docs/examples/background-replacement.jpg) | **Background replacement**: a neural matting model (Robust Video Matting, ONNX) cuts you out of every frame. The model runs on the GPU when it can: DirectML on Windows, CoreML on macOS. On Linux, CUDA is used if you build against the `Microsoft.ML.OnnxRuntime.Gpu.Linux` package; the default Linux package is CPU only. Otherwise it falls back to the CPU. |
 
-## Requirements
+**Teleport** (press **T**) needs a custom background to be on. It makes you disappear in one of 13 styles, then reappear in the same style:
 
-| | Minimum |
+![All 13 teleport styles](docs/examples/teleport-styles.jpg)
+
+<details>
+<summary>Animated examples (GIF, rendered by the real pipeline from one still photo)</summary>
+
+| | | |
+|---|---|---|
+| Instant Transmission<br>![](docs/examples/teleport-blink.gif) | Karasu Bunshin<br>![](docs/examples/teleport-crows.gif) | Ranger Teleport<br>![](docs/examples/teleport-beam.gif) |
+| Kawarimi no Jutsu<br>![](docs/examples/teleport-substitution.gif) | Kamui<br>![](docs/examples/teleport-vortex.gif) | BAMF!<br>![](docs/examples/teleport-bamf.gif) |
+| Hiraishin no Jutsu<br>![](docs/examples/teleport-flash.gif) | Sling Ring<br>![](docs/examples/teleport-portal.gif) | Shunshin no Jutsu<br>![](docs/examples/teleport-leaves.gif) |
+| Apparition<br>![](docs/examples/teleport-apparition.gif) | Mjölnir<br>![](docs/examples/teleport-lightning.gif) | Speed Force<br>![](docs/examples/teleport-speed.gif) |
+| Jack Out<br>![](docs/examples/teleport-rain.gif) | | |
+
+</details>
+
+The examples use a NASA public-domain portrait (scikit-image's `astronaut.png`) because no live camera was available. Regenerate them with `tools/Vision.Render` (see [Examples](#regenerating-the-examples)).
+
+## Getting the video out
+
+| Route | Linux | macOS | Windows |
+|---|---|---|---|
+| **Virtual camera** in any app | `v4l2loopback` device "Vision Camera" | Camera Extension, **not built yet** ([plan](docs/macos.md#virtual-camera)) | Softcam ("DirectShow Softcam") |
+| **OBS stream**: `http://127.0.0.1:8090/` | ✓ | ✓ | ✓ |
+
+### OBS (works everywhere, no drivers)
+
+Vision serves its output on your machine only (loopback, not the network):
+
+| URL | What |
 |---|---|
-| Computer | Windows 10 or 11, 64-bit |
-| Phone | Android 6.0 or later, with a camera |
-| Network | Phone and computer on the same local network (Wi-Fi or Ethernet + Wi-Fi) |
-| Custom backgrounds | A graphics card supporting DirectX 12 is recommended |
+| `http://127.0.0.1:8090/` | full-window page, made for an OBS **Browser** source |
+| `http://127.0.0.1:8090/stream.mjpg` | MJPEG stream, for an OBS **Media Source** (untick *Local file*) or ffmpeg/VLC |
+| `http://127.0.0.1:8090/snapshot.jpg` | the current frame |
 
-## Installation
+1. In OBS: **Sources → + → Browser**, then set URL `http://127.0.0.1:8090/`, width 1280 and height 720.
+2. Click **Start Virtual Camera** in OBS. Pick **OBS Virtual Camera** in Zoom, Teams, etc.
 
-### Computer
+Frames are only encoded while something is watching. The port is in **Settings → Outputs**.
 
-1. Download `Vision-Setup-<version>.exe` from the [Releases](https://github.com/adamosmanski/Vision/releases) page.
-2. Run the installer. Windows may display a SmartScreen warning because the installer is not signed with a code-signing certificate — select **More info → Run anyway**.
-3. The installer registers the virtual camera and adds firewall rules for **private** networks (TCP port 5000 and UDP port 5001).
+### Linux virtual camera
 
-### Phone
+```bash
+sudo apt install v4l2loopback-dkms        # Fedora: akmod-v4l2loopback, Arch: v4l2loopback-dkms
+sudo modprobe v4l2loopback devices=1 video_nr=10 card_label="Vision Camera" exclusive_caps=1
+```
 
-1. Download `Vision-<version>.apk` from the [Releases](https://github.com/adamosmanski/Vision/releases) page directly to your phone.
-2. Open the file and allow installation from this source when prompted by Android.
+Restart Vision (or toggle the output in Settings). Then pick **Vision Camera** in your video app. `install.sh` prints how to load the module at boot. `exclusive_caps=1` is what Chrome/WebRTC need to list the device.
 
-## Usage
+## Install (preview builds)
 
-1. Launch **Vision** on your computer.
-2. Choose the video source in the top bar: **Phone (Wi-Fi)** or one of your computer's cameras.
-3. For the phone: launch **Vision** on the phone and tap **Connect to computer**. Allow camera access when prompted.
-4. In Teams, Zoom, Discord or another application, select **DirectShow Softcam** as your camera.
+No published releases yet. Build from source (below), or use the artifacts from this branch's PR/CI if available.
 
-On the computer:
+**Linux (x64):** `tar xzf Vision-linux-x64.tar.gz && Vision/install.sh`. This installs to `~/.local/share/vision`, adds a menu entry and a `vision` command. Needs GTK 3 (preinstalled on GNOME/KDE desktops).
 
-- The floating bar under the preview rotates (left/right), mirrors and resets the image sent to the virtual camera.
-- **Background** opens the background library. **Add background…** copies an image or video to `%AppData%\Vision\Backgrounds`.
-- **Teleport** lets you pick the effect (and the beam color for Ranger Teleport). **T** triggers it; a custom background must be on.
-- **Settings** - default mirroring per source, start with Windows, start minimized, remember the last background and source, GPU/CPU for background removal, and the language.
-- The dot in the status bar is green while the source is connected; the pill in the top right corner shows whether the virtual camera is ready or in use.
+**macOS (Apple Silicon, 12.3+):** unzip `Vision-macos-arm64.zip`. The build is **unsigned**, so on first launch either right-click → **Open**, or run:
 
-On the phone, resolution, quality and language are in **Settings** (gear icon). Swipe the panel down to close it.
+```bash
+xattr -dr com.apple.quarantine Vision.app
+```
 
-The preview window displays exactly what other people see. When the source disconnects, the virtual camera shows a black image instead of a frozen frame.
+macOS will ask for camera access. To sign it with your own Developer ID, see [docs/macos.md](docs/macos.md).
 
-## Troubleshooting
+**Windows (x64):** the Inno Setup script in `installer/` still applies. Register the virtual camera once, as administrator, with `regsvr32 softcam.dll`.
 
-**Phone cannot find the computer**
-- Both devices must be on the same network. Guest networks on routers often block communication between connected devices.
-- In Windows, the network must be set to **Private** (*Settings → Network & Internet → Network properties*), because the firewall rules apply only to private networks.
-- Make sure Vision is running on your computer and **Phone (Wi-Fi)** is selected as the source — the status bar should display "Waiting for phone".
+## Using it
 
-**Computer camera shows "used by another app"**
-- A camera can be used by only one application at a time. Turn it off in Teams/Zoom and choose **DirectShow Softcam** there instead.
-- If there is no image at all, allow desktop apps to use the camera in *Settings → Privacy & security → Camera*.
+![Backgrounds panel](docs/screenshots/backgrounds-panel.png)
 
-**Application cannot detect the "DirectShow Softcam" camera**
-- Close the application (for example, also exit Discord from the system tray) and launch it again — the camera list is loaded at startup.
-- 32-bit applications cannot detect the 64-bit virtual camera.
+- **Top bar**: camera picker, refresh, and the output pill. The pill is grey when nothing is available, blue when ready, and green when an app or OBS is reading.
+- **Rail**: Backgrounds · Teleport · Help · Settings. The bar under the preview rotates, mirrors and resets the image.
+- **Backgrounds**: built-in Studio, Sunset, Night City and Black, plus **Add background…** for images or videos (mp4/mov/webm loop). Added files are copied to the user data folder:
 
-**Video is stuttering**
-- Use a 5 GHz Wi-Fi network or connect your computer to the router via Ethernet.
-- Lower the resolution or image quality on your phone.
-- Disable battery optimization restrictions for Vision in your phone's battery settings.
+  | OS | Folder |
+  |---|---|
+  | Linux | `~/.config/Vision` |
+  | macOS | `~/Library/Application Support/Vision` |
+  | Windows | `%AppData%\Vision` |
 
-**Video freezes when the phone screen turns off**
-- Android stops the camera when the application moves to the background. Vision prevents the screen from turning off automatically, but manually locking your phone will interrupt streaming.
+- **Teleport**: pick a style; **T** or the button triggers it.
+- The **preview** shows exactly what is sent out. When the camera stops, outputs get black frames rather than a frozen image.
+
+| Teleport | Settings | Help |
+|---|---|---|
+| ![](docs/screenshots/teleport-panel.png) | ![](docs/screenshots/settings-panel.png) | ![](docs/screenshots/help-panel.png) |
+
+OBS reading the stream (pill turns green, "In use"):
+
+![Stream in use](docs/screenshots/obs-stream-in-use.png)
+
+### Command-line options
+
+These are useful for demos and screenshots:
+
+```
+vision --demo-image photo.png      feed a still image instead of a camera
+       --panel Backgrounds|Teleport|Help|Settings
+       --background "Night City"
+       --teleport-style portal
+       --teleport-after 3000       trigger one teleport after 3 s
+```
 
 ## Building from source
 
-Requirements: Visual Studio 2026 with the **.NET desktop development** and **.NET Multi-platform App UI development (MAUI)** workloads, along with the Android SDK. The .NET SDK version is specified in `global.json`.
+Requires the **.NET 10 SDK** (any 10.0.1xx feature band).
 
 ```bash
-git clone https://github.com/adamosmanski/Vision.git
-cd Vision
-dotnet build Vision.slnx
-dotnet test
+git clone https://github.com/cozmiccle/Vision-fx-.git && cd Vision-fx-
+dotnet test Vision.slnx                           # core tests (Linux/macOS/Windows)
+dotnet run --project src/Vision.App               # run for the current OS
+
+build/linux/package.sh                            # → artifacts/linux/Vision-linux-x64.tar.gz
+build/macos/make-app.sh                           # → artifacts/macos/Vision.app + .zip (runs on Linux too, unsigned)
+dotnet publish src/Vision.App -c Release -r win-x64   # Windows (cross-compiles from Linux/macOS)
 ```
 
-The virtual camera requires one-time Softcam registration (run as administrator):
+On Linux you also need GTK 3 (`libgtk-3-0`) for OpenCV and the usual X11/Wayland libraries for Avalonia.
 
-```bash
-regsvr32 third_party\softcam\softcam.dll
-```
-
-### Repository structure
+### Repository layout
 
 ```
-src/
-  Vision.Protocol/   shared protocol for phone and computer (frames, discovery, ports)
-  Vision.Desktop/    Windows application (WPF, MVVM): phone and local cameras, virtual camera, backgrounds, effects
-  Vision.Mobile/     Android application (.NET MAUI, CameraX): camera capture and video streaming
-tests/               unit tests
-tools/               developer tools (e.g. Vision.TestSender: sends test video without a phone)
-third_party/         third-party libraries bundled with the application
-installer/           Windows installer script
-docs/                documentation
+src/Vision.Core/       platform-neutral engine (net10.0): frame pipeline, RVM matting, backgrounds,
+                       13 teleport styles, localisation, settings, outputs (MJPEG stream, v4l2loopback),
+                       camera providers (OpenCV/V4L2, AVFoundation enumeration)
+src/Vision.App/        Avalonia UI for all three OSes; Platform/Windows holds WinRT camera + Softcam
+tests/Vision.Core.Tests
+tools/Vision.Render/   vision-render: runs the pipeline offline (smoke test, stills, effect frames)
+build/linux, build/macos   packaging scripts (tarball + installer; .app bundle)
+macos/VisionCamera/    Swift CoreMediaIO Camera Extension scaffold (untested, needs Xcode + Developer ID)
+installer/             Windows Inno Setup script
+third_party/softcam/   Windows virtual camera
 ```
 
 ### How it works
 
 ```
-Phone (CameraX) → JPEG → TCP :5000 → FrameReceiver → FramePipeline → Softcam → Teams / Zoom / Discord
-                                                         │
-                                                         ├ FrameComposer: rotation, mirroring, 1280×720 framing
-                                                         └ BackgroundCompositor: person mask (RVM), background, teleportation
+Camera ──► FramePipeline ──────────────────────────────────────► outputs
+(WinRT on Windows,  │                                              ├ Softcam (Windows)
+ OpenCV/V4L2 on     ├ FrameComposer: rotate, mirror, fit 1280×720   ├ v4l2loopback (Linux)
+ Linux, OpenCV/     └ BackgroundCompositor: RVM mask → background,  ├ MJPEG HTTP :8090 (all)
+ AVFoundation on      teleport effect                               └ preview
+ macOS)
 ```
 
-The phone discovers the computer by broadcasting a UDP request on port 5001. The computer responds with its port number and name.
+### Regenerating the examples
 
-## Support
+```bash
+dotnet run --project tools/Vision.Render -c Release -- smoke
+dotnet run --project tools/Vision.Render -c Release -- still  --input me.png --background src/Vision.Core/Assets/Backgrounds/Sunset.jpg --out still.png
+dotnet run --project tools/Vision.Render -c Release -- frames --input me.png --background src/Vision.Core/Assets/Backgrounds/Studio.jpg --out frames/ --fps 15
+```
 
-Vision is free and open source. If it's useful to you, you can buy me a coffee:
+`frames` writes a PNG sequence per style. The GIFs were made from those with ffmpeg (`palettegen`/`paletteuse`, 400 px wide).
 
-<a href="https://buycoffee.to/laos144" target="_blank"><img src="https://buycoffee.to/static/img/share/share-button-primary--pl.png" width="234" alt="Buy me a coffee on buycoffee.to"></a>
+## Status of this preview
+
+| | Built | Run here |
+|---|---|---|
+| Linux app, OBS stream, background replacement, all 13 effects | ✓ | ✓ (Xvfb, CPU, ~13 fps at 720p) |
+| Linux v4l2loopback output | ✓ | ✗ (no kernel module in the build container) |
+| Linux USB webcam capture | ✓ | ✗ (no camera in the build container) |
+| macOS .app (arm64, unsigned) | ✓ | ✗ (never launched on a Mac) |
+| macOS Camera Extension | scaffold only | ✗ |
+| Windows app (Avalonia + Softcam + WinRT camera) | ✓ (cross-compiled) | ✗ |
+
+Strings added in 3.0 (outputs, Linux/macOS help) are English only for now. The other 10 languages fall back to English for them.
 
 ## License
 
-Vision is distributed under the [GNU GPL v3.0](LICENSE) license.
-
-The project uses libraries and models created by other authors — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for details.
+GNU GPL v3.0 (inherited: the Robust Video Matting model is GPL-3.0). See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Original project by Adam Osmański.

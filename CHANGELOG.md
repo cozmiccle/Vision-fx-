@@ -1,5 +1,31 @@
 # Changelog
 
+## 3.0.0-preview.1 (cross-platform fork)
+
+- **Linux and macOS** alongside Windows. The UI is rebuilt in **Avalonia** (one UI for all three; WPF removed).
+- **Vision.Core**: the engine (pipeline, matting, backgrounds, 13 teleport styles, localisation, settings) no longer depends on Windows.
+- **Outputs**
+  - New **OBS / stream output** on every OS: `http://127.0.0.1:8090/` (page for a Browser source), `/stream.mjpg` and `/snapshot.jpg`. Loopback only.
+  - **Linux virtual camera** through v4l2loopback ("Vision Camera").
+  - **Windows** keeps Softcam.
+  - **macOS virtual camera** for now goes through OBS; a Camera Extension scaffold is in `macos/VisionCamera`.
+- **Cameras**
+  - Linux: V4L2 through OpenCV (MJPG at 720p30).
+  - macOS: AVFoundation (device names via the Objective-C runtime).
+  - Windows: WinRT, as before.
+- **GPU matting**: DirectML (Windows), CoreML (macOS), CUDA on Linux with the GPU ONNX Runtime package (the default Linux build is CPU), CPU fallback on all.
+- **Backgrounds**: built-in Studio, Sunset and Night City.
+- **Settings**: start at login on all three OSes; output toggles and stream port.
+- **Packaging**
+  - `build/linux/package.sh`: tarball with a per-user `install.sh`.
+  - `build/macos/make-app.sh`: Vision.app (arm64, unsigned or Developer ID).
+  - `installer/vision.iss` updated for Windows.
+- **tools/Vision.Render**: runs the pipeline offline (smoke test, stills, effect frames). Used for the README examples.
+- **Removed**
+  - The Android phone sender, the Wi-Fi protocol and its firewall rules. Use a built-in or USB webcam.
+  - The test sender.
+- Strings added in this version are English only for now.
+
 ## 2.1.0
 
 - **Support link** - "Buy me a coffee" button (buycoffee.to) in the desktop Settings, plus a Support section in the README.

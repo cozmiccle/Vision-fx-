@@ -1,0 +1,24 @@
+<Project>
+  <!--
+    Native OpenCV + ONNX Runtime binaries for the platform being built.
+    The target platform (VisionRid) is worked out in Directory.Build.props.
+  -->
+  <ItemGroup Condition="'$(VisionIsWindows)' == 'true'">
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="$(OpenCvSharpVersion)" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Version="$(OnnxRuntimeVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(VisionIsLinux)' == 'true'">
+    <PackageReference Include="OpenCvSharp4.official.runtime.linux-x64" Version="$(OpenCvSharpVersion)" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="$(OnnxRuntimeVersion)" />
+  </ItemGroup>
+
+  <!--
+    macOS: OpenCvSharp publishes no official osx-arm64 runtime. This community build (OpenCV 4.8, self-contained
+    dylibs) is used for the preview; see docs/macos.md for the plan to build a matching one in CI.
+  -->
+  <ItemGroup Condition="'$(VisionIsMac)' == 'true'">
+    <PackageReference Include="OpenCvSharp4.runtime.osx_arm64" Version="4.8.1" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="$(OnnxRuntimeVersion)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,159 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <!-- Same palette as Vision 2.x (WPF). -->
+        <SolidColorBrush x:Key="AccentBrush" Color="#512BD4" />
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#6A46E0" />
+        <SolidColorBrush x:Key="AccentPressedBrush" Color="#3F1FAE" />
+        <SolidColorBrush x:Key="WindowBrush" Color="#111111" />
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#1C1C1C" />
+        <SolidColorBrush x:Key="RaisedBrush" Color="#262626" />
+        <SolidColorBrush x:Key="HairlineBrush" Color="#2A2A2A" />
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#AAAAAA" />
+        <Color x:Key="SystemAccentColor">#512BD4</Color>
+        <Color x:Key="SystemAccentColorLight1">#6A46E0</Color>
+        <Color x:Key="SystemAccentColorLight2">#8466EA</Color>
+        <Color x:Key="SystemAccentColorDark1">#3F1FAE</Color>
+    </Styles.Resources>
+
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{StaticResource WindowBrush}" />
+    </Style>
+
+    <!-- Icons: the geometries in Icons.axaml are 24×24 line drawings, so stroke them instead of filling. -->
+    <Style Selector="PathIcon">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Viewbox Stretch="Uniform">
+                    <Path Data="{TemplateBinding Data}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.7"
+                          StrokeLineCap="Round" StrokeJoin="Round" Width="24" Height="24" Stretch="None" />
+                </Viewbox>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- Left rail buttons -->
+    <Style Selector="Button.rail">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="#CCCCCC" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.rail:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+    </Style>
+    <Style Selector="Button.rail.active /template/ ContentPresenter">
+        <Setter Property="Background" Value="#2A2340" />
+    </Style>
+    <Style Selector="Button.rail.active">
+        <Setter Property="Foreground" Value="#B9A6FF" />
+    </Style>
+
+    <!-- Round icon buttons (floating bar, top bar) -->
+    <Style Selector="Button.icon">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="#DDDDDD" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.icon:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#333333" />
+    </Style>
+
+    <!-- Accent (purple) button -->
+    <Style Selector="Button.accent">
+        <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Padding" Value="14,8" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource AccentHoverBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.accent:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource AccentPressedBrush}" />
+    </Style>
+    <Style Selector="Button.accent:disabled /template/ ContentPresenter">
+        <Setter Property="Background" Value="#3A3550" />
+        <Setter Property="Foreground" Value="#8E8AA0" />
+    </Style>
+
+    <Style Selector="Button.secondary">
+        <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Padding" Value="12,7" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- Panel typography -->
+    <Style Selector="TextBlock.panelTitle">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Margin" Value="4,2,4,12" />
+    </Style>
+    <Style Selector="TextBlock.section">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#B9A6FF" />
+        <Setter Property="Margin" Value="4,14,4,6" />
+    </Style>
+    <Style Selector="TextBlock.text">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="#DDDDDD" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="4,0,4,8" />
+        <Setter Property="LineHeight" Value="18" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+        <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.code">
+        <Setter Property="FontFamily" Value="DejaVu Sans Mono, Menlo, Consolas, monospace" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="#E6E1FF" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="CheckBox">
+        <Setter Property="Margin" Value="2,0,2,2" />
+        <Setter Property="FontSize" Value="12.5" />
+    </Style>
+
+    <!-- Tile lists (backgrounds, teleport styles, colours) -->
+    <Style Selector="ListBox.tiles">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ListBox.tiles ListBoxItem">
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="Margin" Value="2" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="ListBox.tiles ListBoxItem:selected /template/ ContentPresenter">
+        <Setter Property="Background" Value="#33512BD4" />
+        <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
+        <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+    <Style Selector="ListBox.tiles ListBoxItem:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#262626" />
+    </Style>
+    <Style Selector="ListBox.tiles ListBoxItem:selected:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#40512BD4" />
+    </Style>
+</Styles>

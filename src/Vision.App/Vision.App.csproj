@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Vision desktop app (Avalonia) for Windows, Linux and macOS.
+    Publish per platform:
+      dotnet publish src/Vision.App -c Release -r linux-x64
+      dotnet publish src/Vision.App -c Release -r osx-arm64     (then build/macos/make-app.sh)
+      dotnet publish src/Vision.App -c Release -r win-x64
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Windows builds use WinRT MediaCapture for named cameras; needs the Windows TFM. -->
+    <TargetFramework Condition="'$(VisionIsWindows)' == 'true'">net10.0-windows10.0.19041.0</TargetFramework>
+    <EnableWindowsTargeting Condition="'$(VisionIsWindows)' == 'true'">true</EnableWindowsTargeting>
+    <AssemblyName>Vision</AssemblyName>
+    <RootNamespace>Vision.App</RootNamespace>
+    <ApplicationIcon>Assets\appicon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <SelfContained Condition="'$(RuntimeIdentifier)' != ''">true</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\appicon.png" />
+    <AvaloniaResource Include="Assets\Teleport\*.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Vision.Core\Vision.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Windows-only code: WinRT camera + DirectShow Softcam virtual camera. -->
+  <ItemGroup Condition="'$(VisionIsWindows)' != 'true'">
+    <Compile Remove="Platform\Windows\**" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(VisionIsWindows)' == 'true'">
+    <None Include="..\..\third_party\softcam\softcam.dll" Link="softcam.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Import Project="..\..\build\NativeRuntimes.props" />
+</Project>

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Vision
+GenericName=Webcam effects
+Comment=Custom backgrounds and teleport effects for your webcam
+Exec=@DIR@/Vision
+Icon=@DIR@/vision.png
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=webcam;camera;background;virtual;

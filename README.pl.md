@@ -2,6 +2,8 @@
 
 [English](README.md) | **Polski**
 
+> Ten opis dotyczy wersji 2.x (Windows + Android). Aktualny opis wersji 3.0 (Linux, macOS, Windows) jest w [README.md](README.md).
+
 Telefon z Androidem - albo dowolna kamerka - jako sprytniejsza kamera dla komputera z Windows, z własnym tłem i 13 efektami teleportacji.
 
 Vision przesyła obraz z aparatu telefonu przez sieć Wi-Fi do komputera, gdzie jest widoczny jako zwykła kamera („DirectShow Softcam”) w Teams, Zoomie, Discordzie, OBS czy przeglądarce.
