@@ -6,11 +6,6 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
-    inputs:
-      macos:
-        description: Also build and test on macOS (macOS runners cost 10x the minutes)
-        type: boolean
-        default: false
 
 env:
   AVALONIA_TELEMETRY_OPTOUT: 1
@@ -30,9 +25,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: Vision-linux-x64, path: artifacts/linux/Vision-linux-x64.tar.gz }
 
-  # Off by default to save Actions minutes: runs only when started by hand with "macos" ticked.
   macos:
-    if: github.event_name == 'workflow_dispatch' && inputs.macos
     runs-on: macos-14   # Apple Silicon
     steps:
       - uses: actions/checkout@v4
@@ -58,7 +51,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, windows]
+    needs: [linux, macos, windows]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
@@ -70,4 +63,5 @@ jobs:
           prerelease: true
           files: |
             dist/Vision-linux-x64/Vision-linux-x64.tar.gz
+            dist/Vision-macos-arm64/Vision-macos-arm64.zip
             dist/Vision-win-x64.zip
