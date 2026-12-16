@@ -72,10 +72,11 @@ No published releases yet. Build from source (below), or enable **Actions** on t
 
 **Linux (x64):** `tar xzf Vision-linux-x64.tar.gz && Vision/install.sh`. This installs to `~/.local/share/vision`, adds a menu entry and a `vision` command. Needs GTK 3 (preinstalled on GNOME/KDE desktops).
 
-**macOS (Apple Silicon, 12.3+):** unzip `Vision-macos-arm64.zip`. The build is **unsigned**, so on first launch either right-click → **Open**, or run:
+**macOS (Apple Silicon, 12.3+):** unzip `Vision-macos-arm64.zip` and move `Vision.app` to Applications. The build is **unsigned**, so macOS reports it as "damaged" until you clear the download flag and re-sign it locally:
 
 ```bash
-xattr -dr com.apple.quarantine Vision.app
+xattr -dr com.apple.quarantine /Applications/Vision.app
+codesign --force --deep --sign - /Applications/Vision.app
 ```
 
 macOS will ask for camera access. To sign it with your own Developer ID, see [docs/macos.md](docs/macos.md).
